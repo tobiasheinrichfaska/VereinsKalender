@@ -5,6 +5,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Text, View } from 'react-native';
 
+import { DashboardScreen } from './screens/DashboardScreen';
 import { CalendarScreen } from './screens/CalendarScreen';
 import { EventDetailScreen } from './screens/EventDetailScreen';
 import { GroupsScreen } from './screens/GroupsScreen';
@@ -120,6 +121,17 @@ export default function App() {
             tabBarInactiveTintColor: '#999',
           }}
         >
+          <Tab.Screen
+            name="Dashboard"
+            component={DashboardScreen}
+            options={{
+              title: 'Übersicht',
+              tabBarLabel: 'Übersicht',
+              tabBarIcon: ({ color }) => (
+                <Text style={{ color, fontSize: 20 }}>📊</Text>
+              ),
+            }}
+          />
           <Tab.Screen
             name="Calendar"
             component={CalendarStack}
