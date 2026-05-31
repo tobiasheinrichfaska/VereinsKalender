@@ -113,7 +113,7 @@ export function CalendarScreen({ navigation }: any) {
     try {
       const data = await getItem('calendarData');
       if (data) {
-        const allEntries = data.entries || [];
+        const allEntries: CalendarEntry[] = data.entries || [];
         const monthEntries = allEntries.filter((entry) => {
           const entryDate = parseDate(entry.startDate);
           return (

@@ -79,10 +79,7 @@ export class NotificationManager {
       title,
       body,
       data,
-      trigger: {
-        type: 'date',
-        date,
-      },
+      trigger: { date },
     });
   }
 
@@ -99,9 +96,9 @@ export class NotificationManager {
       title,
       body,
       trigger: {
-        type: 'daily',
         hour,
         minute,
+        repeats: true,
       },
     });
   }

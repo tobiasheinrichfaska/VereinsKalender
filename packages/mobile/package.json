@@ -30,7 +30,6 @@
   "devDependencies": {
     "typescript": "^5.0.0",
     "@types/react": "^19.0.0",
-    "@types/react-native": "^0.81.0",
     "babel-preset-expo": "^10.0.0"
   }
 }
