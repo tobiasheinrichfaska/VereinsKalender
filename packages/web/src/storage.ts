@@ -39,7 +39,24 @@ export class Storage {
 
   private saveToStorage(): void {
     this.db.lastUpdated = Date.now();
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(this.db));
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.db));
+    } catch (error) {
+      const quotaExceeded =
+        error instanceof DOMException &&
+        (error.name === 'QuotaExceededError' ||
+          error.name === 'NS_ERROR_DOM_QUOTA_REACHED');
+      const message = quotaExceeded
+        ? 'Speicher voll: Die Änderung konnte nicht gespeichert werden. ' +
+          'Bitte exportieren und alte Einträge entfernen.'
+        : 'Die Änderung konnte nicht gespeichert werden.';
+      console.error('Failed to save to storage:', error);
+      if (typeof window !== 'undefined') {
+        window.alert(message);
+      }
+      // Re-throw so callers/UI can react instead of assuming success.
+      throw new Error(message);
+    }
   }
 
   // Calendar entries

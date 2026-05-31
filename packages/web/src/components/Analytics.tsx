@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 import { CalendarEntry, Group, UUID } from '@vereinskalender/shared';
 import './Analytics.css';
 

@@ -15,7 +15,7 @@
     "declarationMap": true,
     "sourceMap": true,
     "paths": {
-      "@vereinskalender/shared": ["../shared/src"]
+      "@vereinskalender/shared": ["../shared/dist"]
     }
   },
   "include": ["src/**/*"],

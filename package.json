@@ -4,8 +4,9 @@
   "description": "Schedule management system for organization groups with multi-platform support",
   "private": true,
   "workspaces": [
+    "packages/shared",
     "packages/web",
-    "packages/shared"
+    "packages/server"
   ],
   "scripts": {
     "dev": "npm run server:dev & npm run web:dev",
@@ -19,9 +20,9 @@
     "server:dev": "cd packages/server && npm run dev",
     "server:build": "cd packages/server && npm run build",
     "server:start": "cd packages/server && npm run start",
-    "type-check": "npm run -w packages/web type-check && npm run -w packages/mobile type-check && npm run -w packages/server type-check",
+    "type-check": "npm run -w packages/web type-check && npm run -w packages/server type-check && npm --prefix packages/mobile run type-check",
     "build:all": "npm run shared:build && npm run web:build && npm run server:build",
-    "install:all": "npm install && npm install -w packages/web && npm install -w packages/mobile && npm install -w packages/shared && npm install -w packages/server"
+    "install:all": "npm install && npm --prefix packages/mobile install --legacy-peer-deps"
   },
   "devDependencies": {}
 }

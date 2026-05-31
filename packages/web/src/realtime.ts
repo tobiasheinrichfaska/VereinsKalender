@@ -1,4 +1,4 @@
-import { UUID, CalendarEntry, Group, RecurringRule, Holiday, ConflictRule, generateUUID } from '@vereinskalender/shared';
+import { UUID, generateUUID } from '@vereinskalender/shared';
 
 export type RealtimeEventType = 'change' | 'presence' | 'comment' | 'conflict' | 'resolve' | 'ack';
 
@@ -340,7 +340,7 @@ export class RealtimeClient {
     );
   }
 
-  private handleChange(message: RealtimeEvent): void {
+  private handleChange(_message: RealtimeEvent): void {
     // Application layer handles change application
   }
 
@@ -348,7 +348,7 @@ export class RealtimeClient {
     this.conflictCallbacks.forEach((callback) => callback(message.data));
   }
 
-  private handleComment(message: RealtimeEvent): void {
+  private handleComment(_message: RealtimeEvent): void {
     // Application layer handles comment display
   }
 

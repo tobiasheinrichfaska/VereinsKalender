@@ -30,6 +30,12 @@ export class WebhookManager {
   private calendarSyncer: CalendarSyncer;
   private integrationConfig: IntegrationConfig = {};
 
+  // Secret used to sign webhook payloads (HMAC-SHA256). Loaded from env so
+  // receivers can verify authenticity. Falls back to a random per-process
+  // secret if unset (signatures stay valid for this process only).
+  private readonly signingSecret: string =
+    process.env.WEBHOOK_SECRET || crypto.randomBytes(32).toString('hex');
+
   constructor() {
     this.slackNotifier = new SlackNotifier();
     this.emailNotifier = new EmailNotifier();
@@ -362,9 +368,13 @@ export class WebhookManager {
   }
 
   private generateSignature(event: WebhookEvent): string {
-    // In production, use HMAC-SHA256 with a secret key
+    // HMAC-SHA256 over the payload with a shared secret, so receivers can
+    // verify authenticity (a plain hash is forgeable by anyone).
     const data = JSON.stringify(event);
-    return crypto.createHash('sha256').update(data).digest('hex');
+    return crypto
+      .createHmac('sha256', this.signingSecret)
+      .update(data)
+      .digest('hex');
   }
 
   private calculateBackoffDelay(attempt: number, policy: RetryPolicy): number {

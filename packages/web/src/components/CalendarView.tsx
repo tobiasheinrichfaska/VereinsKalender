@@ -2,16 +2,21 @@ import React, { useState } from 'react';
 import { Calendar, dateFnsLocalizer } from 'react-big-calendar';
 import { enUS } from 'date-fns/locale';
 import {
-  startOfMonth,
-  endOfMonth,
-  eachDayOfInterval,
-  isSameDay,
   format,
   startOfWeek,
   getDay,
   parse,
 } from 'date-fns';
-import { CalendarEntry, Group, formatDate } from '@vereinskalender/shared';
+import { CalendarEntry, Group } from '@vereinskalender/shared';
+
+// Parse an ISO date string (YYYY-MM-DD) as a LOCAL-midnight Date so that
+// react-big-calendar (which renders in local time) shows it on the stored day.
+// Using `new Date(iso)` would parse as UTC midnight and shift back a day in
+// negative-UTC offsets.
+const toLocalDate = (iso: string): Date => {
+  const [year, month, day] = iso.split('-').map(Number);
+  return new Date(year, (month ?? 1) - 1, day ?? 1);
+};
 import 'react-big-calendar/lib/css/react-big-calendar.css';
 import './CalendarView.css';
 
@@ -30,16 +35,16 @@ const localizer = dateFnsLocalizer({
     weekdayFormat: 'eeee',
     monthHeaderFormat: 'MMMM yyyy',
     dayHeaderFormat: 'eeee',
-    dayRangeHeaderFormat: ({ start, end }) =>
+    dayRangeHeaderFormat: ({ start, end }: { start: Date; end: Date }) =>
       `${format(start, 'MMM dd')} - ${format(end, 'MMM dd, yyyy')}`,
-    agendaHeaderFormat: ({ start, end }) =>
+    agendaHeaderFormat: ({ start, end }: { start: Date; end: Date }) =>
       `${format(start, 'MMM dd')} - ${format(end, 'MMM dd, yyyy')}`,
     agendaDateFormat: 'eeee MMM dd',
     agendaTimeFormat: 'p',
-    agendaTimeRangeFormat: ({ start, end }) =>
+    agendaTimeRangeFormat: ({ start, end }: { start: Date; end: Date }) =>
       `${format(start, 'p')} - ${format(end, 'p')}`,
     timeGutterFormat: 'p',
-    eventTimeRangeFormat: ({ start, end }) =>
+    eventTimeRangeFormat: ({ start, end }: { start: Date; end: Date }) =>
       `${format(start, 'p')} - ${format(end, 'p')}`,
   },
   locales,
@@ -64,14 +69,14 @@ const CalendarView: React.FC<CalendarViewProps> = ({
   groups,
   onDateSelect,
 }) => {
-  const [currentDate, setCurrentDate] = useState(new Date());
+  const [currentDate] = useState(new Date());
   const [selectedEntry, setSelectedEntry] = useState<CalendarEntry | null>(null);
 
   const events: CalendarEvent[] = entries.map((entry) => ({
     id: entry.id,
     title: entry.title,
-    start: new Date(entry.startDate),
-    end: new Date(entry.endDate),
+    start: toLocalDate(entry.startDate),
+    end: toLocalDate(entry.endDate),
     resource: entry,
   }));
 

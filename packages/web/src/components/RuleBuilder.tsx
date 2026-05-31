@@ -40,7 +40,7 @@ const OCCURRENCES = [
   { value: -1, label: 'Letztes' },
 ];
 
-const RuleBuilder: React.FC<RuleBuilderProps> = ({ onPatternChange, presets = true }) => {
+const RuleBuilder: React.FC<RuleBuilderProps> = ({ onPatternChange }) => {
   const [ruleType, setRuleType] = useState('nth_weekday_months');
   const [occurrence, setOccurrence] = useState(1);
   const [weekday, setWeekday] = useState('TH');

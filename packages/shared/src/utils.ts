@@ -166,7 +166,7 @@ export function expandRule(
       while (current.getUTCFullYear() <= year) {
         const candidate = new Date(
           Date.UTC(
-            year,
+            current.getUTCFullYear(),
             parsed.bymonth ? parsed.bymonth[0] - 1 : current.getUTCMonth(),
             parsed.bymonthday ? parsed.bymonthday[0] : current.getUTCDate()
           )
@@ -439,10 +439,35 @@ export function filterEntries(
   });
 }
 
+// Returns true if the given holiday falls on the given date.
+function holidayOccursOn(holiday: Holiday, date: Date): boolean {
+  if (holiday.customPeriods?.some((period) => isDateInRange(date, period))) {
+    return true;
+  }
+
+  if (holiday.pattern) {
+    const rule: RecurringRule = {
+      id: holiday.id,
+      type: 'yearly',
+      pattern: holiday.pattern,
+      startDate: `${date.getUTCFullYear()}-01-01`,
+      endDate: `${date.getUTCFullYear()}-12-31`,
+      exceptions: [],
+      frequency: 1,
+      createdAt: 0,
+      updatedAt: 0,
+    };
+    return expandRule(rule, date.getUTCFullYear()).includes(formatDate(date));
+  }
+
+  return false;
+}
+
 // Conflict detection
 export function detectConflicts(
   entry: CalendarEntry,
-  conflictRules: ConflictRule[]
+  conflictRules: ConflictRule[],
+  holidays: Holiday[] = []
 ): ConflictDetectionResult {
   const conflicts: ConflictDetectionResult['conflicts'] = [];
 
@@ -473,7 +498,14 @@ export function detectConflicts(
       rule.triggerType === 'holiday' &&
       rule.condition.holidayId
     ) {
-      ruleMatches = true; // simplified, would check against holiday dates
+      // Match only when the entry actually overlaps the referenced holiday's
+      // date(s), instead of matching every entry in the region/group (#10).
+      const holiday = holidays.find((h) => h.id === rule.condition.holidayId);
+      if (holiday) {
+        ruleMatches = getDatesBetween(entry.startDate, entry.endDate).some((d) =>
+          holidayOccursOn(holiday, d)
+        );
+      }
     }
 
     if (ruleMatches) {

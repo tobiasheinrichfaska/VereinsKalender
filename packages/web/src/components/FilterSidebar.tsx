@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Group, FilterOptions, formatDate, parseDate } from '@vereinskalender/shared';
+import { Group, FilterOptions, UUID, formatDate } from '@vereinskalender/shared';
 import './FilterSidebar.css';
 
 interface FilterSidebarProps {
@@ -13,7 +13,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
   filters,
   onFilterChange,
 }) => {
-  const [selectedGroups, setSelectedGroups] = useState<string[]>(filters.groups || []);
+  const [selectedGroups, setSelectedGroups] = useState<UUID[]>(filters.groups || []);
   const [startDate, setStartDate] = useState(
     filters.dateRange?.startDate || formatDate(new Date())
   );
@@ -21,7 +21,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
     filters.dateRange?.endDate || formatDate(new Date())
   );
 
-  const handleGroupToggle = (groupId: string) => {
+  const handleGroupToggle = (groupId: UUID) => {
     const updated = selectedGroups.includes(groupId)
       ? selectedGroups.filter((g) => g !== groupId)
       : [...selectedGroups, groupId];

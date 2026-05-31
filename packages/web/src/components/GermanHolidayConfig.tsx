@@ -4,9 +4,8 @@ import {
   REGION_NAMES,
   RegionCode,
   getHolidaysForRegion,
-  GermanHolidayConfig,
+  type GermanHolidayConfig,
   calculateEasterDate,
-  getEasterDependentHolidays,
   formatDate,
 } from '@vereinskalender/shared';
 import './GermanHolidayConfig.css';
@@ -59,7 +58,6 @@ const GermanHolidayConfig: React.FC<GermanHolidayConfigProps> = ({
     }
 
     if (holiday.type === 'easter' && holiday.easterOffset !== undefined) {
-      const easterDates = getEasterDependentHolidays(year);
       const easterTime = calculateEasterDate(year).getTime();
       return new Date(easterTime + holiday.easterOffset * 24 * 60 * 60 * 1000);
     }
@@ -73,11 +71,6 @@ const GermanHolidayConfig: React.FC<GermanHolidayConfigProps> = ({
     }
 
     return null;
-  };
-
-  const getDateString = (date: Date | null): string => {
-    if (!date || isNaN(date.getTime())) return '(Berechnung fehlgeschlagen)';
-    return formatDate(date);
   };
 
   const categorizeHolidays = () => {

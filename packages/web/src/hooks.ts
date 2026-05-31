@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback } from 'react';
 import {
   CalendarEntry,
   Group,
@@ -170,9 +170,9 @@ export function useCalendar() {
         (c) =>
           !entry.region || c.regions.includes(entry.region) || c.regions.length === 0
       );
-      return detectConflicts(entry, relevant);
+      return detectConflicts(entry, relevant, holidays);
     },
-    [conflicts]
+    [conflicts, holidays]
   );
 
   return {

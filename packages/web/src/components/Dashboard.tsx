@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { CalendarEntry, Group, ConflictRule, UserPresence } from '@vereinskalender/shared';
+import { useState } from 'react';
+import { CalendarEntry, Group, ConflictRule } from '@vereinskalender/shared';
 import { Analytics } from './Analytics';
 import './Dashboard.css';
 

@@ -75,17 +75,17 @@ npm run server:dev   # localhost:3000 (optional)
 - [ ] Input validation on server
 - [ ] Webhook payload formatting
 
-## Critical Fixes Needed
+## Audit Status
 
-See AUDIT_REPORT.md for full details. Key issues:
+> This root file duplicates [`vereinskalender_claude.md`](vereinskalender_claude.md),
+> which is the canonical project doc. For the current audit status and the
+> remaining manual-decision items, see its **Audit Status** section.
 
-| Issue | File | Impact |
-|-------|------|--------|
-| Non-UUID ID generation | ConflictRuleManager | ID collisions, type safety |
-| Unimplemented conflict rule save | App.tsx | Rules silently dropped |
-| Recurrence not persisted | EventForm | Dead UI, no recurring events |
-| Null check missing | utils.ts | Silent conflicts overlooked |
-| JSON parse no error handling | realtime.ts | WS crashes on malformed data |
+Latest audit report: [`reports/2026-05-31_audit-report.md`](reports/2026-05-31_audit-report.md)
+(supersedes the older root `AUDIT_REPORT.md`). The 2026-05-31 fix pass resolved the
+critical/high findings (stale shared dist, broken recurrence save, web/server type
+errors, unauthenticated/SSRF-prone server endpoints) plus several medium/low items.
+Open: wire-or-remove the unused components (#7), mobile package install/type-check, and tests.
 
 ## Data Model
 

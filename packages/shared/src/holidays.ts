@@ -194,7 +194,6 @@ export const GERMAN_HOLIDAYS: GermanHolidayConfig[] = [
     nameEN: 'Repentance and Prayer Day',
     type: 'region-specific',
     description: 'Mittwoch vor dem letzten Sonntag im November (regionaler Feiertag in mehreren Bundesländern)',
-    easterOffset: null,
     regions: ['BW', 'BY', 'HE', 'NW', 'RP', 'SL', 'SN'],
   },
 ];

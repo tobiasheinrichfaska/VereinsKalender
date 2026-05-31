@@ -12469,6 +12469,244 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
     const end2 = parseDate(range2.endDate);
     return date2 >= start2 && date2 <= end2;
   }
+  function getDatesBetween(startStr, endStr) {
+    const dates2 = [];
+    const current = parseDate(startStr);
+    const end2 = parseDate(endStr);
+    while (current <= end2) {
+      dates2.push(new Date(current));
+      current.setUTCDate(current.getUTCDate() + 1);
+    }
+    return dates2;
+  }
+  function parseRRule(pattern) {
+    var _a, _b, _c, _d;
+    const params = /* @__PURE__ */ new Map();
+    pattern.split(";").forEach((param) => {
+      const [key, value] = param.split("=");
+      if (key && value) {
+        params.set(key, value);
+      }
+    });
+    return {
+      freq: params.get("FREQ") || "DAILY",
+      byday: ((_a = params.get("BYDAY")) == null ? void 0 : _a.split(",")) || void 0,
+      bymonth: (_b = params.get("BYMONTH")) == null ? void 0 : _b.split(",").map(Number),
+      bymonthday: (_c = params.get("BYMONTHDAY")) == null ? void 0 : _c.split(",").map(Number),
+      byweekno: (_d = params.get("BYWEEKNO")) == null ? void 0 : _d.split(",").map(Number),
+      interval: parseInt(params.get("INTERVAL") || "1")
+    };
+  }
+  function dayNameToDayNum(dayName) {
+    const days = {
+      MO: 1,
+      TU: 2,
+      WE: 3,
+      TH: 4,
+      FR: 5,
+      SA: 6,
+      SU: 0
+    };
+    return days[dayName] || 0;
+  }
+  function expandRule(rule, year2) {
+    const startDate = parseDate(rule.startDate);
+    const endDate = rule.endDate ? parseDate(rule.endDate) : new Date(year2, 11, 31);
+    const exceptions = new Set(rule.exceptions);
+    const complexParsed = parseComplexPattern(rule.pattern);
+    if (complexParsed) {
+      return expandComplexRule(complexParsed, startDate, endDate, exceptions);
+    }
+    const parsed = parseRRule(rule.pattern);
+    const dates2 = [];
+    const current = new Date(startDate);
+    switch (parsed.freq) {
+      case "DAILY":
+        while (current <= endDate) {
+          if (!exceptions.has(formatDate(current))) {
+            dates2.push(new Date(current));
+          }
+          current.setUTCDate(current.getUTCDate() + parsed.interval);
+        }
+        break;
+      case "WEEKLY":
+        if (parsed.byday) {
+          const targetDays = parsed.byday.map(dayNameToDayNum);
+          while (current <= endDate) {
+            const dayOfWeek = current.getUTCDay();
+            if (targetDays.includes(dayOfWeek)) {
+              if (!exceptions.has(formatDate(current))) {
+                dates2.push(new Date(current));
+              }
+            }
+            current.setUTCDate(current.getUTCDate() + 1);
+          }
+        }
+        break;
+      case "MONTHLY":
+        if (parsed.bymonthday) {
+          while (current <= endDate) {
+            for (const day2 of parsed.bymonthday) {
+              const candidate = new Date(Date.UTC(current.getUTCFullYear(), current.getUTCMonth(), day2));
+              if (candidate >= startDate && candidate <= endDate && !exceptions.has(formatDate(candidate))) {
+                dates2.push(candidate);
+              }
+            }
+            current.setUTCMonth(current.getUTCMonth() + parsed.interval);
+          }
+        }
+        break;
+      case "YEARLY":
+        while (current.getUTCFullYear() <= year2) {
+          const candidate = new Date(Date.UTC(current.getUTCFullYear(), parsed.bymonth ? parsed.bymonth[0] - 1 : current.getUTCMonth(), parsed.bymonthday ? parsed.bymonthday[0] : current.getUTCDate()));
+          if (candidate >= startDate && candidate <= endDate && !exceptions.has(formatDate(candidate))) {
+            dates2.push(candidate);
+          }
+          current.setUTCFullYear(current.getUTCFullYear() + parsed.interval);
+        }
+        break;
+    }
+    return dates2.map(formatDate).sort();
+  }
+  function parseComplexPattern(pattern) {
+    var _a;
+    if (!pattern.includes(":"))
+      return null;
+    const parts = pattern.split(":");
+    const type = parts[0];
+    const params = /* @__PURE__ */ new Map();
+    const allParts = pattern.split(/[;:]/).slice(1);
+    allParts.forEach((part) => {
+      const [key, value] = part.split("=");
+      if (key && value)
+        params.set(key, value);
+    });
+    return {
+      type,
+      weekdays: params.get("WEEKDAY") ? [params.get("WEEKDAY")] : (_a = params.get("WEEKDAYS")) == null ? void 0 : _a.split(","),
+      nthOccurrence: params.get("NTH_WEEKDAY") ? params.get("NTH_WEEKDAY") === "LAST" ? -1 : parseInt(params.get("NTH_WEEKDAY")) : params.get("NTH") ? parseInt(params.get("NTH")) : void 0,
+      frequency: params.get("FREQ"),
+      skipHolidays: params.get("SKIP_HOLIDAYS") === "true",
+      skipSchoolBreak: params.get("SKIP_SCHOOL") === "true",
+      month: params.get("MONTHS"),
+      period: params.get("PERIOD"),
+      referenceEvent: params.get("REF")
+    };
+  }
+  function dayNameToDayNumMap(dayName) {
+    const map = { MO: 1, TU: 2, WE: 3, TH: 4, FR: 5, SA: 6, SU: 0 };
+    return map[dayName] || 0;
+  }
+  function getNthWeekdayOfMonth(year2, month2, weekday2, n) {
+    const first = new Date(Date.UTC(year2, month2 - 1, 1));
+    let count = 0;
+    const current = new Date(first);
+    while (current.getUTCMonth() === month2 - 1) {
+      if (current.getUTCDay() === weekday2) {
+        count++;
+        if (count === n)
+          return new Date(current);
+      }
+      current.setUTCDate(current.getUTCDate() + 1);
+    }
+    return new Date(Date.UTC(year2, month2 - 1, 1));
+  }
+  function getLastWeekdayOfMonth(year2, month2, weekday2) {
+    const last2 = new Date(Date.UTC(year2, month2, 0));
+    const current = new Date(last2);
+    while (current.getUTCDay() !== weekday2) {
+      current.setUTCDate(current.getUTCDate() - 1);
+    }
+    return current;
+  }
+  function expandComplexRule(parsed, startDate, endDate, exceptions) {
+    var _a, _b, _c, _d, _e;
+    const dates2 = [];
+    if (parsed.type === "SMART") {
+      const nthOccurrence = parsed.nthOccurrence || 1;
+      const weekday2 = ((_a = parsed.weekdays) == null ? void 0 : _a[0]) ? dayNameToDayNumMap(parsed.weekdays[0]) : 4;
+      const months = parsed.month ? parsed.month.split(",").map(Number) : Array.from({ length: 12 }, (_, i) => i + 1);
+      const startYear = startDate.getUTCFullYear();
+      const endYear = endDate.getUTCFullYear();
+      for (let year2 = startYear; year2 <= endYear; year2++) {
+        for (const month2 of months) {
+          let candidate;
+          if (nthOccurrence === -1) {
+            candidate = getLastWeekdayOfMonth(year2, month2, weekday2);
+          } else {
+            candidate = getNthWeekdayOfMonth(year2, month2, weekday2, nthOccurrence);
+          }
+          if (candidate >= startDate && candidate <= endDate) {
+            const dateStr = formatDate(candidate);
+            if (!exceptions.has(dateStr)) {
+              dates2.push(dateStr);
+            }
+          }
+        }
+      }
+    } else if (parsed.type === "LAST_WEEKDAYS") {
+      const weekdays = ((_b = parsed.weekdays) == null ? void 0 : _b.map(dayNameToDayNumMap)) || [2, 3, 4, 5];
+      let current = new Date(startDate);
+      while (current <= endDate) {
+        if (weekdays.includes(current.getUTCDay())) {
+          const dateStr = formatDate(current);
+          if (!exceptions.has(dateStr)) {
+            dates2.push(dateStr);
+          }
+        }
+        current.setUTCDate(current.getUTCDate() + 1);
+      }
+    } else if (parsed.type === "FIRST_AVAILABLE_WEEKDAY") {
+      const weekday2 = ((_c = parsed.weekdays) == null ? void 0 : _c[0]) ? dayNameToDayNumMap(parsed.weekdays[0]) : 2;
+      const year2 = startDate.getUTCFullYear();
+      for (let m = startDate.getUTCMonth() + 1; m <= 12 && m <= endDate.getUTCMonth() + 1; m++) {
+        const firstDay = new Date(Date.UTC(year2, m - 1, 1));
+        let current = new Date(firstDay);
+        while (current.getUTCMonth() === m - 1) {
+          if (current.getUTCDay() === weekday2) {
+            const dateStr = formatDate(current);
+            if (!exceptions.has(dateStr) && current >= startDate && current <= endDate) {
+              dates2.push(dateStr);
+              break;
+            }
+          }
+          current.setUTCDate(current.getUTCDate() + 1);
+        }
+      }
+    } else if (parsed.type === "NTH_WEEKDAY_BIMONTHLY") {
+      const n = parsed.nthOccurrence || 3;
+      const weekday2 = ((_d = parsed.weekdays) == null ? void 0 : _d[0]) ? dayNameToDayNumMap(parsed.weekdays[0]) : 4;
+      let current = new Date(startDate);
+      let monthCount = 0;
+      while (current <= endDate) {
+        if (monthCount % 2 === 0) {
+          const candidate = getNthWeekdayOfMonth(current.getUTCFullYear(), current.getUTCMonth() + 1, weekday2, n);
+          if (candidate >= startDate && candidate <= endDate) {
+            const dateStr = formatDate(candidate);
+            if (!exceptions.has(dateStr)) {
+              dates2.push(dateStr);
+            }
+          }
+        }
+        current.setUTCMonth(current.getUTCMonth() + 2);
+        monthCount++;
+      }
+    } else if (parsed.type === "FIRST_AFTER_PERIOD") {
+      const weekday2 = ((_e = parsed.weekdays) == null ? void 0 : _e[0]) ? dayNameToDayNumMap(parsed.weekdays[0]) : 6;
+      let current = new Date(startDate);
+      while (current <= endDate) {
+        if (current.getUTCDay() === weekday2) {
+          const dateStr = formatDate(current);
+          if (!exceptions.has(dateStr)) {
+            dates2.push(dateStr);
+            break;
+          }
+        }
+        current.setUTCDate(current.getUTCDate() + 1);
+      }
+    }
+    return dates2.sort();
+  }
   function filterEntries(entries, options2) {
     return entries.filter((entry) => {
       if (options2.dateRange) {
@@ -12503,7 +12741,24 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       return true;
     });
   }
-  function detectConflicts(entry, conflictRules) {
+  function holidayOccursOn(holiday, date2) {
+    var _a;
+    if ((_a = holiday.customPeriods) == null ? void 0 : _a.some((period) => isDateInRange(date2, period))) {
+      return true;
+    }
+    if (holiday.pattern) {
+      const rule = {
+        id: holiday.id,
+        pattern: holiday.pattern,
+        startDate: `${date2.getUTCFullYear()}-01-01`,
+        endDate: `${date2.getUTCFullYear()}-12-31`,
+        exceptions: []
+      };
+      return expandRule(rule, date2.getUTCFullYear()).includes(formatDate(date2));
+    }
+    return false;
+  }
+  function detectConflicts(entry, conflictRules, holidays = []) {
     const conflicts = [];
     for (const rule of conflictRules) {
       if (entry.region && !rule.regions.includes(entry.region)) {
@@ -12514,13 +12769,16 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
         continue;
       }
       let ruleMatches = false;
-      if (rule.triggerType === "dateRange" && rule.condition.startDate) {
+      if (rule.triggerType === "dateRange" && rule.condition.startDate && rule.condition.endDate) {
         ruleMatches = isDateInRange(parseDate(entry.startDate), {
           startDate: rule.condition.startDate,
           endDate: rule.condition.endDate
         });
       } else if (rule.triggerType === "holiday" && rule.condition.holidayId) {
-        ruleMatches = true;
+        const holiday = holidays.find((h) => h.id === rule.condition.holidayId);
+        if (holiday) {
+          ruleMatches = getDatesBetween(entry.startDate, entry.endDate).some((d) => holidayOccursOn(holiday, d));
+        }
       }
       if (ruleMatches) {
         conflicts.push({
@@ -12568,7 +12826,17 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
     }
     saveToStorage() {
       this.db.lastUpdated = Date.now();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.db));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(this.db));
+      } catch (error) {
+        const quotaExceeded = error instanceof DOMException && (error.name === "QuotaExceededError" || error.name === "NS_ERROR_DOM_QUOTA_REACHED");
+        const message2 = quotaExceeded ? "Speicher voll: Die Änderung konnte nicht gespeichert werden. Bitte exportieren und alte Einträge entfernen." : "Die Änderung konnte nicht gespeichert werden.";
+        console.error("Failed to save to storage:", error);
+        if (typeof window !== "undefined") {
+          window.alert(message2);
+        }
+        throw new Error(message2);
+      }
     }
     // Calendar entries
     getEntries() {
@@ -12796,6 +13064,22 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       },
       []
     );
+    const deleteHoliday = reactExports.useCallback((id) => {
+      storage.deleteHoliday(id);
+      setHolidays((prev2) => prev2.filter((h) => h.id !== id));
+    }, []);
+    const addConflictRule = reactExports.useCallback(
+      (rule) => {
+        storage.addConflictRule(rule);
+        setConflicts((prev2) => [...prev2, rule]);
+        return rule;
+      },
+      []
+    );
+    const deleteConflictRule = reactExports.useCallback((id) => {
+      storage.deleteConflictRule(id);
+      setConflicts((prev2) => prev2.filter((c) => c.id !== id));
+    }, []);
     const filterCalendar = reactExports.useCallback(
       (options2) => {
         return filterEntries(entries, options2);
@@ -12821,9 +13105,9 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
         const relevant = conflicts.filter(
           (c) => !entry.region || c.regions.includes(entry.region) || c.regions.length === 0
         );
-        return detectConflicts(entry, relevant);
+        return detectConflicts(entry, relevant, holidays);
       },
-      [conflicts]
+      [conflicts, holidays]
     );
     return {
       entries,
@@ -12839,6 +13123,9 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       deleteGroup,
       addRule,
       addHoliday,
+      deleteHoliday,
+      addConflictRule,
+      deleteConflictRule,
       filterCalendar,
       getGroupName,
       getGroupColor,
@@ -23547,6 +23834,10 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
     const day2 = _date.getDay();
     return day2;
   }
+  const toLocalDate = (iso) => {
+    const [year2, month2, day2] = iso.split("-").map(Number);
+    return new Date(year2, (month2 ?? 1) - 1, day2 ?? 1);
+  };
   const locales = {
     "en-US": enUS
   };
@@ -23561,13 +23852,13 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
     groups,
     onDateSelect
   }) => {
-    const [currentDate, setCurrentDate] = reactExports.useState(/* @__PURE__ */ new Date());
+    const [currentDate] = reactExports.useState(/* @__PURE__ */ new Date());
     const [selectedEntry, setSelectedEntry] = reactExports.useState(null);
     const events = entries.map((entry) => ({
       id: entry.id,
       title: entry.title,
-      start: new Date(entry.startDate),
-      end: new Date(entry.endDate),
+      start: toLocalDate(entry.startDate),
+      end: toLocalDate(entry.endDate),
       resource: entry
     }));
     const handleSelectSlot = ({ start: start2 }) => {
@@ -24124,7 +24415,7 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
         return;
       }
       const newRule = {
-        id: Math.random().toString(36).substr(2, 9),
+        id: generateUUID(),
         name: formData.name,
         triggerType: formData.triggerType,
         condition: {
@@ -24570,11 +24861,78 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
     const filename = `vereinskalender_${formatDate(/* @__PURE__ */ new Date())}.csv`;
     downloadFile(csv, filename, "text/csv;charset=utf-8");
   }
-  function exportDatabase(entries, groups, format2) {
+  function exportToPDF(entries, groups, selectedGroups) {
+    const filtered = entries;
+    const lines = [];
+    lines.push("%PDF-1.4");
+    lines.push("1 0 obj");
+    lines.push("<< /Type /Catalog /Pages 2 0 R >>");
+    lines.push("endobj");
+    lines.push("2 0 obj");
+    lines.push("<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+    lines.push("endobj");
+    lines.push("3 0 obj");
+    lines.push("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>");
+    lines.push("endobj");
+    lines.push("4 0 obj");
+    const contentLines = [];
+    contentLines.push("BT");
+    contentLines.push("/F1 14 Tf");
+    contentLines.push("50 750 Td");
+    contentLines.push("(VereinsKalender Export) Tj");
+    contentLines.push("/F1 10 Tf");
+    contentLines.push("0 -20 Td");
+    contentLines.push(`(Generated: ${(/* @__PURE__ */ new Date()).toLocaleDateString()}) Tj`);
+    contentLines.push("0 -30 Td");
+    for (const entry of filtered) {
+      if (entry.status !== "active") continue;
+      const groupNames = entry.groups.map((gid) => {
+        var _a;
+        return ((_a = groups.get(gid)) == null ? void 0 : _a.name) || "";
+      }).filter(Boolean).join(", ");
+      const timeInfo = entry.startTime && entry.endTime ? ` ${entry.startTime}-${entry.endTime}` : "";
+      contentLines.push(`(${entry.startDate}${timeInfo}: ${entry.title}${groupNames ? ` [${groupNames}]` : ""}) Tj`);
+      contentLines.push("0 -15 Td");
+    }
+    contentLines.push("ET");
+    const content = contentLines.join("\n");
+    const contentLength = content.length;
+    lines.push(`<< /Length ${contentLength} >>`);
+    lines.push("stream");
+    lines.push(content);
+    lines.push("endstream");
+    lines.push("endobj");
+    lines.push("5 0 obj");
+    lines.push("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>");
+    lines.push("endobj");
+    lines.push("xref");
+    lines.push("0 6");
+    lines.push("0000000000 65535 f ");
+    lines.push("0000000009 00000 n ");
+    lines.push("0000000056 00000 n ");
+    lines.push("0000000115 00000 n ");
+    lines.push("0000000229 00000 n ");
+    lines.push(`${String(lines.slice(0, -4).join("\n").length).padStart(10, "0")} 00000 n `);
+    lines.push("trailer");
+    lines.push("<< /Size 6 /Root 1 0 R >>");
+    lines.push("startxref");
+    lines.push(String(lines.slice(0, -3).join("\n").length));
+    lines.push("%%EOF");
+    return lines.join("\n");
+  }
+  function exportCalendarToPDF(entries, groups, selectedGroupIds) {
+    const groupMap = new Map(groups.map((g) => [g.id, g]));
+    const pdf = exportToPDF(entries, groupMap);
+    const filename = `vereinskalender_${formatDate(/* @__PURE__ */ new Date())}.pdf`;
+    downloadFile(pdf, filename, "application/pdf;charset=utf-8");
+  }
+  function exportDatabase(entries, groups, format2, selectedGroupIds) {
     if (format2 === "ics") {
       exportCalendarToICS(entries, groups);
-    } else {
+    } else if (format2 === "csv") {
       exportCalendarToCSV(entries, groups);
+    } else if (format2 === "pdf") {
+      exportCalendarToPDF(entries, groups);
     }
   }
   const ExportDialog = ({ entries, groups, onClose }) => {
@@ -24653,7 +25011,8 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       setShowEventForm(true);
     };
     const handleCreateEvent = (data) => {
-      calendar.addEntry({
+      var _a;
+      const entry = calendar.addEntry({
         title: data.title,
         description: data.description,
         startDate: data.startDate,
@@ -24662,6 +25021,18 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
         groups: data.groups,
         region: data.region
       });
+      if (data.isRecurring && data.recurrencePattern) {
+        const freq = (_a = /FREQ=(\w+)/.exec(data.recurrencePattern)) == null ? void 0 : _a[1];
+        const ruleType = freq === "DAILY" ? "daily" : freq === "WEEKLY" ? "weekly" : freq === "MONTHLY" ? "monthly" : freq === "YEARLY" ? "yearly" : "custom";
+        const rule = calendar.addRule({
+          type: ruleType,
+          pattern: data.recurrencePattern,
+          startDate: data.startDate,
+          endDate: data.endDate,
+          frequency: 1
+        });
+        calendar.updateEntry({ ...entry, ruleId: rule.id });
+      }
       setShowEventForm(false);
     };
     const handleFilterChange = (newFilters) => {
@@ -24743,9 +25114,7 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
           {
             holidays: calendar.holidays,
             onAddHoliday: calendar.addHoliday,
-            onDeleteHoliday: (id) => {
-              alert("Holiday deletion not yet implemented");
-            }
+            onDeleteHoliday: calendar.deleteHoliday
           }
         ) }),
         activeTab === "conflicts" && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "content", children: /* @__PURE__ */ jsxRuntimeExports.jsx(
@@ -24753,12 +25122,8 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
           {
             conflicts: calendar.conflicts,
             groups: calendar.groups,
-            onAddRule: (rule) => {
-              alert("Conflict rule management not yet fully implemented");
-            },
-            onDeleteRule: (id) => {
-              alert("Conflict rule deletion not yet implemented");
-            }
+            onAddRule: calendar.addConflictRule,
+            onDeleteRule: calendar.deleteConflictRule
           }
         ) })
       ] }),

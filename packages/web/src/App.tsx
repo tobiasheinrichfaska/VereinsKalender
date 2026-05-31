@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useCalendar } from './hooks';
-import { UUID, FilterOptions, formatDate, parseDate } from '@vereinskalender/shared';
+import { FilterOptions, RuleType, formatDate } from '@vereinskalender/shared';
 import './App.css';
 import CalendarView from './components/CalendarView';
 import FilterSidebar from './components/FilterSidebar';
@@ -46,15 +46,26 @@ function App() {
 
     // Handle recurrence if specified
     if (data.isRecurring && data.recurrencePattern) {
-      calendar.addRule({
-        name: data.title,
-        rrule: data.recurrencePattern,
+      const freq = /FREQ=(\w+)/.exec(data.recurrencePattern)?.[1];
+      const ruleType: RuleType =
+        freq === 'DAILY'
+          ? 'daily'
+          : freq === 'WEEKLY'
+          ? 'weekly'
+          : freq === 'MONTHLY'
+          ? 'monthly'
+          : freq === 'YEARLY'
+          ? 'yearly'
+          : 'custom';
+      const rule = calendar.addRule({
+        type: ruleType,
+        pattern: data.recurrencePattern,
         startDate: data.startDate,
         endDate: data.endDate,
-        createdAt: Date.now(),
+        frequency: 1,
       });
-      // Link the entry to the rule by its ruleId
-      // (Note: This would require a schema update to CalendarEntry to support ruleId)
+      // Link the created entry back to its recurrence rule
+      calendar.updateEntry({ ...entry, ruleId: rule.id });
     }
 
     setShowEventForm(false);

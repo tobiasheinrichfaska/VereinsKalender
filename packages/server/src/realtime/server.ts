@@ -1,4 +1,4 @@
-import { Express } from 'express';
+import { Application } from 'express';
 import { WebSocket } from 'ws';
 import {
   UserSession,
@@ -21,7 +21,7 @@ export class RealtimeServer {
   private pendingBroadcast: Set<ChangeMessage> = new Set();
   private broadcastTimer: NodeJS.Timeout | null = null;
 
-  constructor(app: Express) {
+  constructor(_app: Application) {
     this.conflictResolver = new ConflictResolver();
   }
 
