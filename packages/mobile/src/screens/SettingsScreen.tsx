@@ -139,6 +139,16 @@ export function SettingsScreen({ navigation }: any) {
         </View>
 
         <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Planung</Text>
+          <TouchableOpacity
+            style={styles.button}
+            onPress={() => navigation.navigate('RuleBuilder')}
+          >
+            <Text style={styles.buttonText}>Wiederholungsregeln erstellen</Text>
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.section}>
           <Text style={styles.sectionTitle}>Über die App</Text>
           <View style={styles.settingRow}>
             <Text style={styles.settingLabel}>Version</Text>

@@ -10,6 +10,7 @@ import { CalendarScreen } from './screens/CalendarScreen';
 import { EventDetailScreen } from './screens/EventDetailScreen';
 import { GroupsScreen } from './screens/GroupsScreen';
 import { GermanHolidaysScreen } from './screens/GermanHolidaysScreen';
+import { RuleBuilderScreen } from './screens/RuleBuilderScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { SyncManager } from './sync/SyncManager';
 import { NotificationManager } from './notifications/NotificationManager';
@@ -86,6 +87,11 @@ function SettingsStack() {
         name="SettingsList"
         component={SettingsScreen}
         options={{ title: 'Einstellungen' }}
+      />
+      <Stack.Screen
+        name="RuleBuilder"
+        component={RuleBuilderScreen}
+        options={{ title: 'Wiederholungsregeln' }}
       />
     </Stack.Navigator>
   );
