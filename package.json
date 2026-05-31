@@ -21,6 +21,7 @@
     "server:build": "cd packages/server && npm run build",
     "server:start": "cd packages/server && npm run start",
     "type-check": "npm run -w packages/web type-check && npm run -w packages/server type-check && npm --prefix packages/mobile run type-check",
+    "test": "npm run -w packages/shared test",
     "build:all": "npm run shared:build && npm run web:build && npm run server:build",
     "install:all": "npm install && npm --prefix packages/mobile install --legacy-peer-deps"
   },
