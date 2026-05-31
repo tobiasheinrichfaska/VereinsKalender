@@ -3,6 +3,8 @@ import {
   calculateEasterDate,
   getEasterDependentHolidays,
   getHolidaysForRegion,
+  getGermanHolidayDate,
+  getAllGermanHolidays,
   holidayConfigToHoliday,
   formatDate,
 } from '../src/index';
@@ -48,6 +50,32 @@ describe('getHolidaysForRegion', () => {
 
   it('filters out everything for an unknown region', () => {
     expect(getHolidaysForRegion('XX')).toHaveLength(0);
+  });
+});
+
+describe('getGermanHolidayDate', () => {
+  const byId = (id: string) => getAllGermanHolidays().find((h) => h.id === id)!;
+
+  it('resolves a fixed holiday', () => {
+    expect(formatDate(getGermanHolidayDate(byId('neujahrstag'), 2025)!)).toBe('2025-01-01');
+    expect(formatDate(getGermanHolidayDate(byId('weihnachtstag'), 2025)!)).toBe('2025-12-25');
+  });
+
+  it('resolves Easter-relative holidays', () => {
+    // Karfreitag = Easter - 2; Easter 2025 = Apr 20 -> Apr 18.
+    expect(formatDate(getGermanHolidayDate(byId('karfreitag'), 2025)!)).toBe('2025-04-18');
+    // Christi Himmelfahrt = Easter + 39 -> May 29 2025.
+    expect(formatDate(getGermanHolidayDate(byId('himmelfahrt'), 2025)!)).toBe('2025-05-29');
+  });
+
+  // Buß- und Bettag = Wednesday before 23 November.
+  it.each([
+    [2022, '2022-11-16'],
+    [2023, '2023-11-22'],
+    [2024, '2024-11-20'],
+    [2025, '2025-11-19'],
+  ])('resolves Buß- und Bettag for %i', (year, expected) => {
+    expect(formatDate(getGermanHolidayDate(byId('bubetag'), year)!)).toBe(expected);
   });
 });
 

@@ -9,6 +9,7 @@ import { DashboardScreen } from './screens/DashboardScreen';
 import { CalendarScreen } from './screens/CalendarScreen';
 import { EventDetailScreen } from './screens/EventDetailScreen';
 import { GroupsScreen } from './screens/GroupsScreen';
+import { GermanHolidaysScreen } from './screens/GermanHolidaysScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { SyncManager } from './sync/SyncManager';
 import { NotificationManager } from './notifications/NotificationManager';
@@ -151,6 +152,17 @@ export default function App() {
               tabBarLabel: 'Gruppen',
               tabBarIcon: ({ color }) => (
                 <Text style={{ color, fontSize: 20 }}>👥</Text>
+              ),
+            }}
+          />
+          <Tab.Screen
+            name="Holidays"
+            component={GermanHolidaysScreen}
+            options={{
+              title: 'Feiertage',
+              tabBarLabel: 'Feiertage',
+              tabBarIcon: ({ color }) => (
+                <Text style={{ color, fontSize: 20 }}>🎉</Text>
               ),
             }}
           />

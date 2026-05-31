@@ -245,3 +245,34 @@ export function getHolidaysForRegion(region: string): GermanHolidayConfig[] {
 export function getAllGermanHolidays(): GermanHolidayConfig[] {
   return GERMAN_HOLIDAYS;
 }
+
+// Compute the concrete UTC date a German holiday config falls on in a given
+// year. Returns null when the date can't be derived. Handles fixed dates,
+// Easter-relative dates, and the special Buß- und Bettag rule.
+export function getGermanHolidayDate(
+  config: GermanHolidayConfig,
+  year: number
+): Date | null {
+  if (config.type === 'fixed' && config.fixedDate) {
+    return new Date(Date.UTC(year, config.fixedDate.month - 1, config.fixedDate.day));
+  }
+
+  if (config.type === 'easter' && config.easterOffset !== undefined) {
+    const easterTime = calculateEasterDate(year).getTime();
+    return new Date(easterTime + config.easterOffset * 24 * 60 * 60 * 1000);
+  }
+
+  // Buß- und Bettag: always the Wednesday before 23 November.
+  if (config.id === 'bubetag') {
+    const nov23 = new Date(Date.UTC(year, 10, 23));
+    let diff = (nov23.getUTCDay() - 3 + 7) % 7; // 3 = Wednesday
+    if (diff === 0) diff = 7; // strictly before the 23rd
+    return new Date(Date.UTC(year, 10, 23 - diff));
+  }
+
+  if (config.fixedDate) {
+    return new Date(Date.UTC(year, config.fixedDate.month - 1, config.fixedDate.day));
+  }
+
+  return null;
+}
