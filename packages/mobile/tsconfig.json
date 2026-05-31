@@ -2,7 +2,9 @@
   "compilerOptions": {
     "target": "ES2020",
     "module": "ES2020",
-    "lib": ["ES2020"],
+    "lib": [
+      "ES2020"
+    ],
     "moduleResolution": "bundler",
     "strict": true,
     "jsx": "react-jsx",
@@ -13,10 +15,19 @@
     "declaration": true,
     "sourceMap": true,
     "paths": {
-      "@vereinskalender/shared": ["../shared/src"],
-      "@/*": ["./src/*"]
+      "@vereinskalender/shared": [
+        "../shared/src"
+      ],
+      "@/*": [
+        "./src/*"
+      ]
     }
   },
-  "include": ["src/**/*"],
-  "exclude": ["node_modules"]
+  "include": [
+    "src/**/*"
+  ],
+  "exclude": [
+    "node_modules"
+  ],
+  "extends": "expo/tsconfig.base"
 }

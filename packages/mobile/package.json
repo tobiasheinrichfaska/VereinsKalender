@@ -15,25 +15,23 @@
     "type-check": "tsc --noEmit"
   },
   "dependencies": {
-    "expo": "^56.0.0",
-    "expo-notifications": "^0.27.0",
-    "expo-navigation-bar": "^2.3.0",
-    "@react-navigation/native": "^6.1.0",
-    "@react-navigation/bottom-tabs": "^6.5.0",
-    "@react-navigation/native-stack": "^6.9.0",
-    "react": "^19.0.0",
-    "react-native": "^0.81.0",
-    "react-native-screens": "^4.16.0",
-    "react-native-gesture-handler": "^2.14.0",
-    "react-native-safe-area-context": "^5.6.0",
-    "@react-native-async-storage/async-storage": "^1.21.0",
-    "@vereinskalender/shared": "file:../shared"
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "@react-navigation/bottom-tabs": "^7.0.0",
+    "@react-navigation/native": "^7.0.0",
+    "@react-navigation/native-stack": "^7.0.0",
+    "@vereinskalender/shared": "file:../shared",
+    "expo": "~54.0.0",
+    "expo-notifications": "~0.32.17",
+    "react": "19.1.0",
+    "react-native": "0.81.5",
+    "react-native-gesture-handler": "~2.28.0",
+    "react-native-safe-area-context": "~5.6.0",
+    "react-native-screens": "~4.16.0"
   },
   "devDependencies": {
-    "typescript": "^5.0.0",
-    "@types/react": "^19.0.0",
-    "babel-preset-expo": "^10.0.0",
+    "@types/react": "^19.2.15",
     "cross-env": "^10.1.0",
-    "kill-port": "^2.0.1"
+    "kill-port": "^2.0.1",
+    "typescript": "~5.9.2"
   }
 }

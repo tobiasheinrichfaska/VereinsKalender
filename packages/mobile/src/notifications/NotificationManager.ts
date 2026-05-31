@@ -26,9 +26,11 @@ export class NotificationManager {
 
       // Set notification handler
       Notifications.setNotificationHandler({
-        handleNotification: async (notification) => {
+        handleNotification: async () => {
           return {
-            shouldShowAlert: true,
+            // SDK 54 split the old `shouldShowAlert` into banner + list.
+            shouldShowBanner: true,
+            shouldShowList: true,
             shouldPlaySound: true,
             shouldSetBadge: true,
           };
@@ -55,7 +57,11 @@ export class NotificationManager {
           body: data.body,
           data: data.data || {},
         },
-        trigger: data.trigger || { seconds: 1 },
+        trigger:
+          data.trigger || {
+            type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+            seconds: 1,
+          },
       });
 
       console.log('Local notification scheduled:', notificationId);
@@ -79,7 +85,7 @@ export class NotificationManager {
       title,
       body,
       data,
-      trigger: { date },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date },
     });
   }
 
@@ -96,9 +102,9 @@ export class NotificationManager {
       title,
       body,
       trigger: {
+        type: Notifications.SchedulableTriggerInputTypes.DAILY,
         hour,
         minute,
-        repeats: true,
       },
     });
   }
@@ -193,7 +199,10 @@ export class NotificationManager {
       title: 'Terminkonflikt erkannt',
       body: `${eventTitle}: ${conflictReason}`,
       data: { type: 'conflict', eventTitle },
-      trigger: { seconds: 1 },
+      trigger: {
+        type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+        seconds: 1,
+      },
     });
   }
 

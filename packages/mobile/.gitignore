@@ -1,0 +1,9 @@
+# Expo / Metro local caches and build output
+.expo/
+dist/
+web-build/
+*.log
+
+# Native
+ios/
+android/
