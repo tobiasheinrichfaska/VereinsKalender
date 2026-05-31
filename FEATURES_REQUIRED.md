@@ -1,38 +1,40 @@
 # FEATURES_REQUIRED.md — VereinsKalender
 
-> Critical user paths that **must work** in the web MVP. Audits and integration
+> Critical user paths that **must work** in the Expo app. Audits and integration
 > checks validate against this list. Update it when a flow is added, removed, or
 > changes shape.
 
-Scope: the single-user **web** app (`packages/web`) backed by `localStorage`.
-Mobile and server are scaffolding (Phase 3) and are not covered here yet.
+Scope: the **Expo / React Native** app (`packages/mobile`), backed by
+AsyncStorage via the `useCalendar` data layer. The web PSA was removed
+(2026-05-31) — the project is Expo-only going forward. The `server` package
+remains Phase-3 scaffolding and is not covered here.
 
 ## Must-work flows
 
-| # | Flow | Entry point | Expected result |
-|---|------|-------------|-----------------|
-| 1 | **Create event** | Calendar tab → "+ Neuer Eintrag" → fill title + ≥1 group → Speichern | Entry persists to localStorage and appears on the calendar on the correct day (local time). |
-| 2 | **Create recurring event** | EventForm → check "Wiederkehrend" → pick a pattern | A `RecurringRule` is created with the correct `type`/`pattern`, and the entry's `ruleId` links back to it. |
-| 3 | **Assign event to group(s)** | EventForm → select one or more groups | Entry stores the selected group UUIDs; group badges render in the calendar detail view. |
-| 4 | **Manage groups** | Gruppen tab → add / edit / delete | Groups persist; deleting a group removes its id from existing entries. |
-| 5 | **Filter calendar** | Calendar sidebar → date range + group filters | Calendar shows only entries matching the active filters. |
-| 6 | **Manage holidays** | Feiertage tab → add / delete; regional (DE/AT/CH) | Holidays persist and are available to conflict detection. |
-| 7 | **Conflict rules** | Konfliktregeln tab → add / delete soft/hard rules | Rules persist; holiday-trigger rules only match entries that actually fall on the referenced holiday's date(s). |
-| 8 | **Export ICS** | Export dialog → iCalendar | Produces an RFC 5545 file containing the (filtered) entries. |
-| 9 | **Export CSV** | Export dialog → CSV | Produces a CSV of the (filtered) entries. |
-| 10 | **Persistence across reload** | Reload the page | All entries, groups, holidays, and conflict rules are restored from localStorage. |
+| # | Flow | Where | Expected result |
+|---|------|-------|-----------------|
+| 1 | **Create event** | Kalender tab → "+" → fill title + dates → Speichern | Entry persists to AsyncStorage and appears under its month in the calendar list. |
+| 2 | **Edit / delete event** | Kalender → tap an event → edit fields or Löschen | Changes persist; deleted events disappear. |
+| 3 | **Manage groups** | Gruppen tab → add / edit / delete | Groups persist; deleting a group removes its id from existing entries. |
+| 4 | **Dashboard overview** | Übersicht tab | Shows quick stats, upcoming events, events-by-type, top groups, and the monthly timeline derived from stored data; refreshes on focus. |
+| 5 | **Add German holidays** | Feiertage tab → pick a region → tap a holiday / "Alle übernehmen" | Selected holidays persist into the calendar's holidays with correct computed dates (incl. Easter-relative and Buß- und Bettag). |
+| 6 | **Build a recurrence rule** | Einstellungen → Planung → "Wiederholungsregeln erstellen" | Configure nth-weekday-in-months (+ skip holidays); live preview of the year's dates; saving persists a RecurringRule. |
+| 7 | **Persistence across restart** | Relaunch the app | Entries, groups, holidays, and rules are restored from AsyncStorage. |
+| 8 | **Conflict detection** | (logic) `useCalendar.checkConflicts` | Holiday-trigger conflict rules only match entries that fall on the referenced holiday's date(s). |
 
-## Known non-goals (current MVP)
+## Known non-goals (current state)
 
-- Multi-user / real-time sync (server scaffolding only — `realtime.ts` is unwired).
-- Dashboard / Analytics / RuleBuilder / GermanHolidayConfig components exist but
-  are **not** wired into `App.tsx` (see audit #7 — decide per-feature: integrate or remove).
+- Multi-user / real-time sync. The `server` package and the mobile `SyncManager`
+  are scaffolding; the web realtime client was **not** ported (no live backend).
 - Authentication / authorization.
-- PDF export (planned).
+- A full month-grid calendar view (the calendar is currently a per-month list).
+- ICS/CSV/PDF export (was web-only; not yet ported to Expo).
 
-## Validation notes
+## Validation
 
-- Web type-check must pass: `npm run -w packages/web type-check`.
-- Web build must succeed: `npm run web:build`.
-- The shared package must be rebuilt after any change under `packages/shared/src`:
-  `npm run shared:build` (consumers import the built `dist`).
+- Shared logic is unit-tested: `npm test` (vitest, in `packages/shared`).
+- Type-check the app + server: `npm run type-check`.
+- Mobile installs independently (Expo/RN peer deps):
+  `npm --prefix packages/mobile install --legacy-peer-deps`.
+- Rebuild shared after any change under `packages/shared/src`
+  (`npm run shared:build`) — consumers import the built `dist`.

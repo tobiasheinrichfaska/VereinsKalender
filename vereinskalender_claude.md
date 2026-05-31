@@ -6,46 +6,53 @@
 
 Cross-platform schedule management system for organization groups with complex scheduling rules, regional restrictions, and multi-user collaboration.
 
-**Platforms:** Web (React PSA) | Mobile (React Native + Expo 56) | Server (Node.js)  
-**Status:** Phase 1-2 complete (single-user web MVP) | Phase 3 partial (real-time scaffolding)
+**Platform:** Mobile (React Native + Expo SDK 56). The web PSA was **removed
+2026-05-31** — the project is Expo-only going forward (still recoverable from
+git history). The Node server remains Phase-3 scaffolding.
+**Status:** Expo app is the product; shared logic is unit-tested.
 
 ## Project Structure
 
 ```
 packages/
-├── shared/       # Types, utilities, algorithms
-├── web/          # React PSA web app (1.03 MB single-file bundle)
-├── mobile/       # React Native + Expo app
-└── server/       # WebSocket + webhooks (scaffolding)
+├── shared/       # Types, utilities, algorithms (unit-tested with vitest)
+├── mobile/       # React Native + Expo app (the product)
+└── server/       # WebSocket + webhooks (Phase-3 scaffolding)
 ```
+
+> `mobile` is intentionally **not** an npm workspace: its Expo/RN peer deps
+> conflict with root hoisting. Install it separately with
+> `npm --prefix packages/mobile install --legacy-peer-deps`.
 
 ## Stack
 
-- **Web:** React 19, Vite, react-big-calendar, date-fns
 - **Mobile:** React Native 0.81, Expo SDK 56, React Navigation
-- **Server:** Express.js, WebSockets, node-cron
-- **Storage:** localStorage (Phase 1-2) → ready for SQLite
-- **Export:** iCalendar (RFC 5545), CSV, PDF (planned)
+- **Server:** Express.js, WebSockets, node-cron (scaffolding)
+- **Storage:** AsyncStorage via the `useCalendar` data layer
+- **Shared:** TypeScript types + date/RRULE/holiday/conflict logic
 
 ## Quick Start
 
 ```bash
-npm install
-npm run web:dev      # localhost:5173
+npm install                                              # shared + server (workspaces)
+npm --prefix packages/mobile install --legacy-peer-deps  # mobile (separate)
 npm run mobile:dev   # Expo dev server
 npm run server:dev   # localhost:3000 (optional)
+npm test             # shared unit tests
 ```
 
-## Current Features
+## Current Features (Expo app)
 
-✅ **Calendar View** - Month/week display with filtering  
-✅ **Event Management** - Create, edit, delete events; assign to groups  
-✅ **Groups** - Create, manage, assign colors and members  
-✅ **Filtering** - By date, group, type, region, status  
-✅ **Export** - iCalendar and CSV formats  
-✅ **Recurring Rules** - RRULE support (DAILY, WEEKLY, MONTHLY, YEARLY)  
-✅ **Holidays** - Regional (DE, AT, CH) with patterns  
-✅ **Conflict Rules** - Soft/hard blocking for complex constraints  
+Screens, all backed by the async `useCalendar` data layer (AsyncStorage):
+
+✅ **Übersicht (Dashboard)** - Quick stats, upcoming events, events-by-type, top groups, monthly timeline (ported from web Dashboard + Analytics)  
+✅ **Kalender** - Per-month event list; create / edit / delete events  
+✅ **Gruppen** - Create, manage, assign colors and members  
+✅ **Feiertage** - German regional holidays (all 16 Länder + Bund) with computed dates; add to calendar  
+✅ **Wiederholungsregeln** - Smart nth-weekday-in-months builder with live date preview (Settings → Planung)  
+✅ **Conflict detection** - holiday/dateRange triggers in shared logic  
+
+Not yet ported from web: ICS/CSV/PDF export, month-grid calendar view, realtime client.
 
 ## Planned Work
 
@@ -69,7 +76,7 @@ npm run server:dev   # localhost:3000 (optional)
 
 ### Phase 3 Integration (Priority 2)
 
-- [ ] Wire real-time server into web app (WebSocket client exists)
+- [ ] Wire real-time server into the Expo app (port the WebSocket client)
 - [ ] Integrate mobile SyncManager
 - [ ] Add authentication & authorization
 - [ ] Input validation on server
@@ -126,12 +133,12 @@ See VereinsKalender_PLANUNG.md for full schema. Core entities:
 ## Commands
 
 ```bash
-npm run web:dev           # Web dev (localhost:5173)
-npm run web:build         # Single-file bundle
-npm run mobile:dev        # Expo dev
-npm run shared:build      # Shared package
-npm run type-check        # All TypeScript
-npm run build:all         # All packages
+npm run mobile:dev        # Expo dev server
+npm run server:dev        # Server (optional, scaffolding)
+npm run shared:build      # Build shared package -> dist
+npm run type-check        # server + mobile TypeScript
+npm test                  # shared unit tests (vitest)
+npm run build:all         # shared + server
 ```
 
 ## Next Steps

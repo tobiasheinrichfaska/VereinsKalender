@@ -5,13 +5,10 @@
   "private": true,
   "workspaces": [
     "packages/shared",
-    "packages/web",
     "packages/server"
   ],
   "scripts": {
-    "dev": "npm run server:dev & npm run web:dev",
-    "web:dev": "cd packages/web && npm run dev",
-    "web:build": "cd packages/web && npm run build",
+    "dev": "npm run mobile:dev",
     "mobile:dev": "cd packages/mobile && npx expo start",
     "mobile:android": "cd packages/mobile && npx expo start --android",
     "mobile:ios": "cd packages/mobile && npx expo start --ios",
@@ -20,9 +17,9 @@
     "server:dev": "cd packages/server && npm run dev",
     "server:build": "cd packages/server && npm run build",
     "server:start": "cd packages/server && npm run start",
-    "type-check": "npm run -w packages/web type-check && npm run -w packages/server type-check && npm --prefix packages/mobile run type-check",
+    "type-check": "npm run -w packages/server type-check && npm --prefix packages/mobile run type-check",
     "test": "npm run -w packages/shared test",
-    "build:all": "npm run shared:build && npm run web:build && npm run server:build",
+    "build:all": "npm run shared:build && npm run server:build",
     "install:all": "npm install && npm --prefix packages/mobile install --legacy-peer-deps"
   },
   "devDependencies": {}
